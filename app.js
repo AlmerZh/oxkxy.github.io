@@ -96,17 +96,19 @@ function handleSave() {
     const object = document.getElementById('object-select').value;
     const fullName = `${currentUser.firstName} ${currentUser.lastName}`;
 
-    const record = {
+    const data = {
         action: 'save_record',
-        data: {
-            date: date,
-            user: fullName,
-            object: object
-        }
+        date: date,
+        user: fullName,
+        object: object
     };
 
     if (window.WebApp) {
-        window.WebApp.sendData(JSON.stringify(record));
+        window.WebApp.sendData(JSON.stringify(data));
+        
+        setTimeout(() => {
+            window.WebApp.close();
+        }, 500);
     }
 
     showMainScreen();
