@@ -97,28 +97,19 @@ function handleSave() {
     const fullName = `${currentUser.firstName} ${currentUser.lastName}`;
 
     const record = {
-        date: date,
-        user: fullName,
-        object: object
+        action: 'save_record',
+        data: {
+            date: date,
+            user: fullName,
+            object: object
+        }
     };
 
-    if (window.MAXBridge) {
-        window.MAXBridge.sendToBot({
-            action: 'save_record',
-            data: record
-        });
+    if (window.WebApp) {
+        window.WebApp.sendData(JSON.stringify(record));
     }
 
     showMainScreen();
-
-    if (window.MAXBridge) {
-        window.MAXBridge.sendToBot({
-            action: 'show_message',
-            data: {
-                text: `Запись сохранена:\nДата: ${date}\nПользователь: ${fullName}\nОбъект: ${object}`
-            }
-        });
-    }
 }
 
 function showScreen(screenId) {
@@ -130,15 +121,15 @@ function showScreen(screenId) {
 
 document.addEventListener('DOMContentLoaded', init);
 
-if (window.MAXBridge) {
-    window.MAXBridge.onStart((params) => {
+if (window.WebApp) {
+    if (window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
         loadUserData();
         if (currentUser.firstName && currentUser.lastName) {
             showMainScreen();
         } else {
             showScreen('registration-screen');
         }
-    });
+    }
 } else {
     document.addEventListener('DOMContentLoaded', () => {
         if (currentUser.firstName && currentUser.lastName) {
