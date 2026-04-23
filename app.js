@@ -94,7 +94,7 @@ function validateForm() {
 function handleSave() {
     const date = document.getElementById('current-date').value;
     const object = document.getElementById('object-select').value;
-    const fullName = `${currentUser.firstName} ${currentUser.lastName}`;
+    const fullName = currentUser.firstName + ' ' + currentUser.lastName;
 
     const data = {
         action: 'save_record',
@@ -103,12 +103,11 @@ function handleSave() {
         object: object
     };
 
+    console.log('Saving:', data);
+
     if (window.WebApp) {
         window.WebApp.sendData(JSON.stringify(data));
-        
-        setTimeout(() => {
-            window.WebApp.close();
-        }, 500);
+        window.WebApp.close();
     }
 
     showMainScreen();
@@ -123,21 +122,11 @@ function showScreen(screenId) {
 
 document.addEventListener('DOMContentLoaded', init);
 
-if (window.WebApp) {
-    if (window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
-        loadUserData();
-        if (currentUser.firstName && currentUser.lastName) {
-            showMainScreen();
-        } else {
-            showScreen('registration-screen');
-        }
+if (window.WebApp && window.WebApp.initDataUnsafe) {
+    loadUserData();
+    if (currentUser.firstName && currentUser.lastName) {
+        showMainScreen();
+    } else {
+        showScreen('registration-screen');
     }
-} else {
-    document.addEventListener('DOMContentLoaded', () => {
-        if (currentUser.firstName && currentUser.lastName) {
-            showMainScreen();
-        } else {
-            showScreen('registration-screen');
-        }
-    });
 }
